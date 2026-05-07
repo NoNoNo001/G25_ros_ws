@@ -10,7 +10,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(can_msgs REQUIRED)
-find_package(geometry_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -27,7 +27,7 @@ endif()
 ament_package()
 
 add_executable(can_odom_node src/can_odom_node.cpp)
-ament_target_dependencies(can_odom_node rclcpp nav_msgs can_msgs geometry_msgs)
+ament_target_dependencies(can_odom_node rclcpp nav_msgs can_msgs tf2_ros)
 
 install(TARGETS
   can_odom_node
