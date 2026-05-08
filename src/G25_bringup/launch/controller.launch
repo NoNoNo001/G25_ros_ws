@@ -1,0 +1,6 @@
+<launch>
+    <node pkg="joy" exec="joy_node" name="joy_node"/>
+    <node pkg="joy_controller" exec="joy_to_twist"/>
+    <node pkg="can_interface" exec="can_interface_node"/>
+    <node pkg="can_diff_drive" exec="can_diff_drive_node"/>
+</launch>
