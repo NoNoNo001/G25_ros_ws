@@ -32,7 +32,7 @@ class JoyToTwist(Node):
         twist = Twist()
         
         if len(msg.axes) > 1:
-            twist.linear.y = msg.axes[1] * self.max_linear_speed
+            twist.linear.x = msg.axes[1] * self.max_linear_speed
         
         if len(msg.axes) > 3:
             twist.angular.z = msg.axes[3] * self.max_angular_speed

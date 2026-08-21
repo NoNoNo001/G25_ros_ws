@@ -51,7 +51,7 @@ private:
     void cmd_vel_cb(const geometry_msgs::msg::Twist &msg) {
         last_cmd_time_ = this->get_clock()->now();
 
-        double linear = msg.linear.y;
+        double linear = msg.linear.x;
         double angular = msg.angular.z;
 
         // v_left = v - (omega * wheel_base/2)
