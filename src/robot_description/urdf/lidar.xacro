@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org">
+
+    <!-- LiDARの形と接続 -->
+    <joint name="laser_joint" type="fixed">
+        <parent link="base_box_link"/>
+        <child link="laser"/>
+        <origin xyz="0.1 0 -0.03" rpy="${pi} 0 0"/>
+    </joint>
+    <link name="laser">
+        <visual>
+            <geometry>
+                <cylinder radius="0.03" length="0.03"/>
+            </geometry>
+            <material name="red">
+                <color rgba="1 0 0 1"/>
+            </material>
+        </visual>
+        <xacro:cylinder_inertia m="0.1" r="0.03" h="0.03"/>
+    </link>
+
+    <!-- LiDARのGazeboプラグイン -->
+    <gazebo reference="laser">
+        <sensor type="ray" name="laser">
+            <pose>0 0 0 0 0 0</pose>
+            <visualize>true</visualize>
+            <update_rate>10</update_rate>
+            <ray>
+                <scan>
+                    <horizontal>
+                        <samples>120</samples>
+                        <resolution>1</resolution>
+                        <min_angle>-2.0944</min_angle>
+                        <max_angle>2.0944</max_angle>
+                    </horizontal>
+                </scan>
+                <range>
+                    <min>0.1</min>
+                    <max>12.0</max>
+                    <resolution>0.01</resolution>
+                </range>
+            </ray>
+            <plugin name="gazebo_ros_head_hokuyo_controller" filename="libgazebo_ros_ray_sensor.so">
+                <ros>
+                    <argument>~/out:=/scan</argument>
+                </ros>
+                <output_type>sensor_msgs/LaserScan</output_type>
+                <frame_name>laser</frame_name>
+            </plugin>
+        </sensor>
+    </gazebo>
+</robot>
