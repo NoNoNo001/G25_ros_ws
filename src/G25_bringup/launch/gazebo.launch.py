@@ -8,14 +8,12 @@ from launch_ros.substitutions import FindPackageShare
 import xacro
 
 def generate_launch_description():
-    # パッケージ名（ご自身の環境に合わせて変更してください）
+    # URDFの読み込み
     package_name = 'robot_description'
-
-    # 1. Xacroファイルのパスを取得してパース
     xacro_file = os.path.join(get_package_share_directory(package_name), 'urdf', 'robot.urdf.xacro')
     robot_description_raw = xacro.process_file(xacro_file).toxml()
 
-    # 2. Gazeboのworldを取得
+    # Gazeboのworldを取得
     world_path = os.path.join(FindPackageShare('turtlebot3_gazebo').find('turtlebot3_gazebo'), 'worlds', 'turtlebot3_world.world')
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
@@ -27,13 +25,13 @@ def generate_launch_description():
     # Gazebo空間にロボットを出現させる
     spawn_entity = Node(
         package='gazebo_ros',
-        executable='spawn_entity.py', # ROS 2では spawn_model ではなく spawn_entity.py を使います
+        executable='spawn_entity.py',
         arguments=['-topic', 'robot_description', '-entity', 'robot',
                 '-x', '-2.5'],
         output='screen'
     )
 
-    # 4. Robot State Publisher ノード（Gazeboにモデル情報を同期するために必須）
+    # Robot State Publisher
     robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
