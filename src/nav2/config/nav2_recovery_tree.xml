@@ -1,0 +1,26 @@
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+      <PipelineSequence name="NavigateSequence">
+        <RateController hz="1.0">
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath"/>
+      </PipelineSequence>
+      <RoundRobin name="RecoveryActions">
+        <ClearEntireCostmap name="ClearGlobalCostmap" service_name="global_costmap/clear_entirely_global_costmap"/>
+        <ClearEntireCostmap name="ClearLocalCostmap" service_name="local_costmap/clear_entirely_local_costmap"/>
+        
+        <Spin server_name="spin" spin_dist="0.2"/>
+        <Spin server_name="spin" spin_dist="-0.2"/>
+        <Sequence name="SafeBackUpSequence">
+          <Inverter>
+            <IsStuck name="IsRearBlocked"/>
+          </Inverter>
+          <BackUp backup_dist="0.1" backup_speed="0.15"/>
+        </Sequence>
+        <Wait wait_duration="1.0"/>
+      </RoundRobin>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>
