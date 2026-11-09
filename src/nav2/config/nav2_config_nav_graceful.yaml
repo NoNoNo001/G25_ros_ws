@@ -115,7 +115,7 @@ controller_server:
     use_sim_time: True
     controller_frequency: 20.0
     min_x_velocity_threshold: 0.001
-    min_y_velocity_threshold: 0.5
+    min_y_velocity_threshold: 0.0
     min_theta_velocity_threshold: 0.001
     failure_tolerance: 0.3
     progress_checker_plugin: "progress_checker"
@@ -128,11 +128,6 @@ controller_server:
       required_movement_radius: 0.1
       movement_time_allowance: 10.0
     # Goal checker parameters
-    #precise_goal_checker:
-    #  plugin: "nav2_controller::SimpleGoalChecker"
-    #  xy_goal_tolerance: 0.25
-    #  yaw_goal_tolerance: 0.25
-    #  stateful: True
     general_goal_checker:
       stateful: True
       plugin: "nav2_controller::SimpleGoalChecker"
@@ -140,48 +135,21 @@ controller_server:
       yaw_goal_tolerance: 0.25
     
     FollowPath:
-      #DWB parameters
-      plugin: "dwb_core::DWBLocalPlanner"
-      debug_trajectory_details: True
-      use_footprint: true
-      min_vel_x: -0.26
-      min_vel_y: 0.0
-      max_vel_x: 0.26
-      max_vel_y: 0.0
-      max_vel_theta: 1.0
-      min_speed_xy: 0.0
-      max_speed_xy: 0.26
-      min_speed_theta: 0.05
-      # Add high threshold velocity for turtlebot 3 issue.
-      # https://github.com/ROBOTIS-GIT/turtlebot3_simulations/issues/75
-      acc_lim_x: 2.5
-      acc_lim_y: 0.0
-      acc_lim_theta: 3.2
-      decel_lim_x: -2.5
-      decel_lim_y: 0.0
-      decel_lim_theta: -3.2
-      vx_samples: 20
-      vy_samples: 5
-      vtheta_samples: 40
-      sim_time: 0.5
-      linear_granularity: 0.05
-      angular_granularity: 0.025
-      transform_tolerance: 0.2
-      xy_goal_tolerance: 0.25
-      trans_stopped_velocity: 0.25
-      short_circuit_trajectory_evaluation: True
-      stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacleCritic.scale: 0.02
-      PathAlign.scale: 3.0
-      PathAlign.forward_point_distance: 0.2
-      GoalAlign.scale: 0.5
-      GoalAlign.forward_point_distance: 0.2
-      PathDist.scale: 50.0
-      GoalDist.scale: 40.0
-      RotateToGoal.scale: 100.0
-      RotateToGoal.slowing_factor: 5.0
-      RotateToGoal.lookahead_time: -1.0
+      # Graceful Controller
+      plugin: "nav2_graceful_controller::GracefulController"
+      footprint_padding: 0.0
+      sim_time: 0.1
+      k_phi: 1.0
+      k_delta: 1.0
+      beta: 0.4
+      lambda: 2.0
+      v_linear_min: 0.01
+      v_linear_max: 0.6
+      v_angular_max: 0.5
+      slowdown_radius: 0.5
+      initial_rotation: false
+      prefer_final_rotation: false
+      allow_backward: true
 
 local_costmap:
   local_costmap:
@@ -192,6 +160,7 @@ local_costmap:
       robot_base_frame: base_footprint
       use_sim_time: True
       rolling_window: true
+      lethal_cost_threshold: 253
       width: 3
       height: 3
       resolution: 0.05
@@ -199,7 +168,7 @@ local_costmap:
       plugins: ["voxel_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 1.0
+        cost_scaling_factor: 5.0
         inflation_radius: 0.4
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
@@ -242,7 +211,7 @@ global_costmap:
       height: 60
       resolution: 0.05
       track_unknown_space: false
-      plugins: ["static_layer", "obstacle_layer", inflation_layer]
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: True
@@ -285,26 +254,14 @@ map_saver:
 
 planner_server:
   ros__parameters:
-    expected_planner_frequency: 20.0
+    expected_planner_frequency: 2.0
     use_sim_time: True
     planner_plugins: ["GridBased"]
     GridBased:
-      plugin: "nav2_smac_planner/SmacPlannerHybrid"
-
-      minimum_turning_radius : 0.4
-      motion_model_for_search: "REEDS_SHEPP"
-      allow_unknown: True
-      tolerance: 0.2
-      max_iterations: 100000
-      max_on_approach_iterations: 1000
-      max_planning_time: 1.0
-
-      analytic_expansion_max_length: 3.0
-      reverse_penalty: 1.0
-      change_penalty: 0.5
-      non_straight_penalty: 1.2
-      cost_penalty: 3.5
-      angle_quantization: 48
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.5
+      use_astar: false
+      allow_unknown: true
 
 smoother_server:
   ros__parameters:
@@ -314,7 +271,7 @@ smoother_server:
       plugin: "nav2_smoother::SimpleSmoother"
       tolerance: 1.0e-10
       max_its: 1000
-      do_refinement: True
+      do_refinement: False
 
 behavior_server:
   ros__parameters:
@@ -324,9 +281,6 @@ behavior_server:
     behavior_plugins: ["spin", "backup", "drive_on_heading", "assisted_teleop", "wait"]
     spin:
       plugin: "nav2_behaviors/Spin"
-      max_rotational_vel: 0.05
-      min_rotational_vel: 0.001
-      rotational_acc_lim: 0.001
     backup:
       plugin: "nav2_behaviors/BackUp"
       costmap_topic: ""
@@ -342,9 +296,9 @@ behavior_server:
     transform_tolerance: 0.1
     use_sim_time: true
     sim_time: 0.5
-    max_rotational_vel: 1.0
-    min_rotational_vel: 0.4
-    rotational_acc_lim: 3.2
+    max_rotational_vel: 0.1
+    min_rotational_vel: 0.02
+    rotational_acc_lim: 1.0
 
 robot_state_publisher:
   ros__parameters:
@@ -375,8 +329,3 @@ velocity_smoother:
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
     velocity_timeout: 1.0
-
-
-
-
-
