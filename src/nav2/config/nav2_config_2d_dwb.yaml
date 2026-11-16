@@ -144,13 +144,13 @@ controller_server:
       plugin: "dwb_core::DWBLocalPlanner"
       debug_trajectory_details: True
       use_footprint: true
-      min_vel_x: -0.26
+      min_vel_x: -0.5
       min_vel_y: 0.0
-      max_vel_x: 0.26
+      max_vel_x: 0.5
       max_vel_y: 0.0
       max_vel_theta: 1.0
       min_speed_xy: 0.0
-      max_speed_xy: 0.26
+      max_speed_xy: 0.5
       min_speed_theta: 0.05
       # Add high threshold velocity for turtlebot 3 issue.
       # https://github.com/ROBOTIS-GIT/turtlebot3_simulations/issues/75
@@ -171,12 +171,12 @@ controller_server:
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacleCritic.scale: 0.02
+      critics: ["RotateToGoal", "Oscillation", "ObstacleFootprint", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
+      ObstacleFootprint.scale: 0.02
       PathAlign.scale: 3.0
-      PathAlign.forward_point_distance: 0.2
+      PathAlign.forward_point_distance: 0.3
       GoalAlign.scale: 0.5
-      GoalAlign.forward_point_distance: 0.2
+      GoalAlign.forward_point_distance: 0.3
       PathDist.scale: 50.0
       GoalDist.scale: 40.0
       RotateToGoal.scale: 100.0
