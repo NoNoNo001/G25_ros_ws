@@ -172,30 +172,30 @@ controller_server:
     FollowPath:
       # Regulated Pure Pursuit
       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
-      angular_dist_threshold: 0.785
-      forward_sampling_distance: 0.5
-      rotate_to_heading_angular_vel: 0.5
-      max_angular_accel: 1.5
-      sim_time: 1.5
-      check_invertible: True
-      
       desired_linear_vel: 0.5
-      max_angular_vel: 1.0
-      use_footprint: true
-      allow_reversing: true
-      use_rotate_to_heading: false
-
-      max_allowed_time_to_collision_up_to_carrot: 0.2
-      cost_scaling_gain: 1.0
-
-      use_velocity_scaled_lookahead_dist: false
       lookahead_dist: 0.3
-
-      # 狭い通路で減速
+      min_lookahead_dist: 0.2
+      max_lookahead_dist: 0.4
+      lookahead_time: 1.5
+      rotate_to_heading_angular_vel: 0.5
+      transform_tolerance: 0.1
+      use_velocity_scaled_lookahead_dist: false
+      min_approach_linear_velocity: 0.05
+      approach_velocity_scaling_dist: 1.0
+      use_collision_detection: true
+      max_allowed_time_to_collision_up_to_carrot: 0.2
+      use_regulated_linear_velocity_scaling: true
       use_cost_regulated_linear_velocity_scaling: true
-      cost_scaling_dist: 0.3
-      cost_scaling_factor: 25.0
+      regulated_linear_scaling_min_radius: 0.9
       regulated_linear_scaling_min_speed: 0.05
+      use_rotate_to_heading: true
+      rotate_to_heading_min_angle: 0.785
+      max_angular_accel: 1.5
+      max_robot_pose_search_dist: 10.0
+      use_interpolation: false
+      cost_scaling_dist: 0.3
+      cost_scaling_gain: 1.0
+      inflation_cost_scaling_factor: 3.0
 
 local_costmap:
   local_costmap:
