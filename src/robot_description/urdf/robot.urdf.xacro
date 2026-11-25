@@ -39,7 +39,7 @@
     </visual>
     <!-- 衝突判定 -->
     <collision>
-      <origin xyz="0 0 ${base_height/2}" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <box size="${base_length} ${base_width} ${base_height}"/>
       </geometry>
@@ -82,8 +82,8 @@
     <gazebo reference="${prefix}_wheel_link">
       <mu1 value="2.0"/>
       <mu2 value="0.5"/>
-      <kp value="100000.0"/>
-      <kd value="100.0"/>
+      <kp value="10000.0"/>
+      <kd value="1000.0"/>
     </gazebo>
   </xacro:macro>
   <xacro:wheel prefix="left"  y_reflect="1" />
