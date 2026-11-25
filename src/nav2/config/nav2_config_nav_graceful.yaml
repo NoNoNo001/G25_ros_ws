@@ -137,19 +137,22 @@ controller_server:
     FollowPath:
       # Graceful Controller
       plugin: "nav2_graceful_controller::GracefulController"
-      footprint_padding: 0.0
-      sim_time: 0.1
-      k_phi: 1.0
-      k_delta: 1.0
-      beta: 0.4
-      lambda: 2.0
-      v_linear_min: 0.01
-      v_linear_max: 0.6
-      v_angular_max: 0.5
-      slowdown_radius: 0.5
-      initial_rotation: false
-      prefer_final_rotation: false
       allow_backward: true
+      beta: 0.6
+      final_rotation: false
+      initial_rotation: false
+      initial_rotation_min_angle: 0.75
+      k_delta: 2.0
+      k_phi: 0.2
+      lambda: 2.0
+      max_robot_pose_search_dist: 1.4875
+      motion_target_dist: 0.3
+      rotation_scaling_factor: 0.5
+      slowdown_radius: 0.5
+      transform_tolerance: 0.1
+      v_angular_max: 1.0
+      v_linear_max: 0.5
+      v_linear_min: 0.1
 
 local_costmap:
   local_costmap:
