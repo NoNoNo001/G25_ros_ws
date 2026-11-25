@@ -141,59 +141,58 @@ controller_server:
     # MPPI parameters
     FollowPath:
       plugin: "nav2_mppi_controller::MPPIController"
-      time_steps: 30
-      model_dt: 0.05
       batch_size: 500
-      vx_max: 0.26
-      vx_min: -0.15
+      time_steps: 50
+      model_dt: 0.05
+      vx_std: 0.3
+      vw_std: 0.5
+      vx_max: 0.5
+      vx_min: -0.1
       vy_max: 0.0
-      w_max: 1.0
-      acc_lim_x: 0.5
-      decel_lim_x: -0.5
+      wz_max: 1.0
+      acc_lim_x: 0.3
+      decel_lim_x: -0.3
       acc_lim_theta: 1.5
       forward_point_distance: 0.3
-      critics: ["ConstraintCritic", "ObstaclesCritic", "GoalCritic", "GoalAngleCritic", "PathAlignCritic", "PathFollowCritic", "TwirlingCritic"]
-      ObstaclesCritic:
-        enabled: true
-        cost_power: 2
-        repulsion_weight: 5.0
-        critical_weight: 40.0
-        consider_footprint: true
-        weight: 40.0
-        enforce_path_costs: true
-
-      TwirlingCritic:
-        weight: 1.0
-        
-      PathFollowCritic:
-        enabled: true
-        cost_power: 2
-        weight: 20.0
-        trajectory_point_step: 2
-
-      # 経路追従のパラメーター
-      PathAlignCritic:
-        enabled: true
-        cost_power: 3
-        weight: 0.0
-        trajectory_point_step: 3
-        threshold_to_align: 0.5
-
-      GoalCritic:
-        enabled: true
-        cost_power: 1
-        weight: 5.0
-
-      GoalAngleCritic:
-        enabled: true
-        cost_power: 1
-        weight: 5.0
-        threshold_to_align: 0.3
+      critics: ["ConstraintCritic", "ObstaclesCritic", "GoalCritic", "GoalAngleCritic", "PathAlignCritic", "PathAngleCritic", "PathFollowCritic", "TwirlingCritic"]
 
       ConstraintCritic:
         enabled: true
+        cost_weight: 8.0
         cost_power: 1
-        cost_weight: 4.0
+      GoalAngleCritic:
+        enabled: true
+        cost_weight: 3.0
+        cost_power: 1
+      GoalCritic:
+        enabled: true
+        cost_weight: 10.0
+        cost_power: 1
+      ObstaclesCritic:
+        enabled: true
+        consider_footprint: true
+        critical_weight: 20.0
+        repulsion_weight: 1.2
+        cost_power: 1
+        near_goal_distance: 0.3
+      PathAlignCritic:
+        enabled: true
+        cost_weight: 5.0
+        cost_power: 1
+        trajectory_point_step: 4
+        # use_path_orientations: true
+      PathAngleCritic:
+        enabled: false
+        cost_weight: 5.0
+        cost_power: 1
+      PathFollowCritic:
+        enabled: true
+        cost_weight: 5.0
+        cost_power: 1
+        trajectory_point_step: 4
+      TwirlingCritic:
+        enabled: true
+        cost_weight: 5.0
 
 local_costmap:
   local_costmap:
@@ -208,7 +207,7 @@ local_costmap:
       height: 3
       resolution: 0.05
       footprint: "[[0.85, 0.225], [-0.25, 0.225], [-0.25, -0.225], [0.85, -0.225]]"
-      plugins: ["voxel_layer", "inflation_layer"]
+      plugins: ["voxel_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 5.0
