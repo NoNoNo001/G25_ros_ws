@@ -152,7 +152,7 @@ controller_server:
       decel_lim_x: -0.3
       acc_lim_theta: 1.5
       forward_point_distance: 0.2
-      critics: ["ConstraintCritic", "ObstaclesCritic", "GoalCritic", "GoalAngleCritic", "PathAlignCritic", "PathFollowCritic", "TwirlingCritic"]
+      critics: ["ConstraintCritic", "ObstaclesCritic", "GoalCritic", "CostCritic", "GoalAngleCritic", "PathAlignCritic", "PathFollowCritic", "TwirlingCritic"]
 
       ConstraintCritic:
         enabled: true
@@ -164,15 +164,20 @@ controller_server:
         cost_power: 1
       GoalCritic:
         enabled: true
-        cost_weight: 5.0
+        cost_weight: 3.0
         cost_power: 1
       ObstaclesCritic:
         enabled: true
         consider_footprint: true
-        critical_weight: 10.0
+        critical_weight: 20.0
         repulsion_weight: 5.0
         cost_power: 1
-        inflation_radius: 0.5
+        collision_margin_distance: 0.3
+        inflation_radius: 0.8
+      CostCritic:
+        enabled: true
+        cost_weight: 3.0
+        cost_power: 1
       PathAlignCritic:
         enabled: true
         cost_weight: 10.0
@@ -181,7 +186,7 @@ controller_server:
         # use_path_orientations: true
       PathFollowCritic:
         enabled: true
-        cost_weight: 20.0
+        cost_weight: 15.0
         cost_power: 1
         trajectory_point_step: 4
       TwirlingCritic:
@@ -205,7 +210,7 @@ local_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 5.0
-        inflation_radius: 0.8
+        inflation_radius: 0.2
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -295,14 +300,14 @@ planner_server:
     planner_plugins: ["GridBased"]
     GridBased:
       plugin: "nav2_smac_planner/SmacPlannerHybrid"
-      tolerance: 0.2
-
-      minimum_turning_radius : 0.3
-      max_planning_time: 1.0
-      motion_model_for_search: "REEDS_SHEPP"
+      tolerance: 1.0
       allow_unknown: True
       max_iterations: 100000
       max_on_approach_iterations: 1000
+      motion_model_for_search: "REEDS_SHEPP"
+
+      minimum_turning_radius : 0.4
+      max_planning_time: 1.0
 
       analytic_expansion_max_length: 0.5
       cost_penalty: 5.0
