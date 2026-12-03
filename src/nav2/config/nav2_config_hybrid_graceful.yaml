@@ -295,21 +295,23 @@ planner_server:
     planner_plugins: ["GridBased"]
     GridBased:
       plugin: "nav2_smac_planner/SmacPlannerHybrid"
-
-      minimum_turning_radius : 0.1
-      motion_model_for_search: "REEDS_SHEPP"
+      tolerance: 1.0
       allow_unknown: True
-      tolerance: 0.2
       max_iterations: 100000
       max_on_approach_iterations: 1000
+      motion_model_for_search: "REEDS_SHEPP"
+
+      minimum_turning_radius : 0.4
       max_planning_time: 1.0
 
-      analytic_expansion_max_length: 3.0
+      analytic_expansion_max_length: 0.5
+      analytic_expansion_ratio: 1.5
+      cost_penalty: 5.0
+      non_straight_penalty: 5.0
+      change_penalty: 100.0
       reverse_penalty: 1.0
-      change_penalty: 0.5
-      non_straight_penalty: 1.2
-      cost_penalty: 3.5
-      angle_quantization: 48
+      angle_quantization_bins: 72
+      smooth_path: false
 
 smoother_server:
   ros__parameters:
