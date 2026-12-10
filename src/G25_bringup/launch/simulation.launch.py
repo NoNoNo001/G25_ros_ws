@@ -1,7 +1,9 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
@@ -13,8 +15,29 @@ def generate_launch_description():
     xacro_file = os.path.join(get_package_share_directory(package_name), 'urdf', 'robot.urdf.xacro')
     robot_description_raw = xacro.process_file(xacro_file).toxml()
 
-    # Gazeboのworldを取得
-    world_path = os.path.join(FindPackageShare('turtlebot3_gazebo').find('turtlebot3_gazebo'), 'worlds', 'turtlebot3_world.world')
+    # slamを使うか、amclを使うか
+    use_slam_arg = DeclareLaunchArgument(
+        'use_slam',
+        default_value='True',
+        description='Whether run a SLAM'
+    )
+    use_slam = LaunchConfiguration('use_slam')
+
+    # Gazeboのworldとamclのmapを取得（対応するファイルの名前を同じにする）
+    world_name_arg = DeclareLaunchArgument(
+        'world_name',
+        default_value='',
+        description='Gazebo world name'
+    )
+    world_name = LaunchConfiguration('world_name')
+    world_path = PathJoinSubstitution([
+        get_package_share_directory('nav2_test'), 'world', [world_name, '.world']
+    ])
+    map_path = PathJoinSubstitution([
+        get_package_share_directory('nav2'), 'maps', [world_name, '.yaml']
+    ])
+    
+    # gazebo
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('gazebo_ros'), 'launch', 'gazebo.launch.py'
@@ -26,7 +49,7 @@ def generate_launch_description():
     spawn_entity = Node(
         package='gazebo_ros',
         executable='spawn_entity.py',
-        arguments=['-topic', 'robot_description', '-entity', 'robot', '-x', '-2.5'],
+        arguments=['-topic', 'robot_description', '-entity', 'robot', '-x', '-0.5'],
         output='screen'
     )
 
@@ -62,6 +85,7 @@ def generate_launch_description():
         executable='async_slam_toolbox_node',
         name='slam_toolbox',
         output='screen',
+        condition=IfCondition(use_slam),
         parameters=[
             get_package_share_directory('nav2') + '/config/my_slam_config.yaml',
             {'use_sim_time': True}
@@ -69,6 +93,22 @@ def generate_launch_description():
         remappings=[
             ('/scan', '/filtered_scan')
         ]
+    )
+
+    param_file = os.path.join(
+        get_package_share_directory('nav2'),
+        'config/nav2_config_nav_dwb.yaml')
+    # amcl
+    localization = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(
+            get_package_share_directory('nav2_bringup'), 'launch', 'localization_launch.py'
+        )),
+        condition=UnlessCondition(use_slam),
+        launch_arguments={
+            'map': map_path,
+            'use_sim_time': 'True',
+            'params_file': param_file
+        }.items()
     )
 
     # scanをフィルタ
@@ -79,10 +119,13 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        use_slam_arg,
+        world_name_arg,
         gazebo,
         robot_state_publisher,
         spawn_entity,
         rviz_node,
         slam_toolbox_node,
-        laser_interface_node
+        laser_interface_node,
+        localization
     ])
