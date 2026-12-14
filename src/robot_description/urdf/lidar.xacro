@@ -19,6 +19,13 @@
         <xacro:cylinder_inertia m="0.1" r="0.03" h="0.03"/>
     </link>
 
+    <joint name="laser_flipped_joint" type="fixed">
+        <parent link="base_box_link"/>
+        <child link="laser_flipped"/>
+        <origin xyz="0.1 0 -0.03" rpy="0 0 0"/>
+    </joint>
+    <link name="laser_flipped"/>
+
     <!-- LiDARのGazeboプラグイン -->
     <gazebo reference="laser">
         <sensor type="ray" name="laser">

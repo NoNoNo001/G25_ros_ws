@@ -71,29 +71,28 @@ private:
 
         auto scan_msg = std::make_shared<sensor_msgs::msg::LaserScan>();
 
-        // CSVの各列を順番にパース
-        // 1. timestamp
+        // timestamp
         if (std::getline(ss, val, ',')) {
         }
-        // 2. angle_min
+        // angle_min
         if (std::getline(ss, val, ','))
             scan_msg->angle_min = std::stof(val);
-        // 3. angle_max
+        // angle_max
         if (std::getline(ss, val, ','))
             scan_msg->angle_max = std::stof(val);
-        // 4. angle_increment
+        // angle_increment
         if (std::getline(ss, val, ','))
             scan_msg->angle_increment = std::stof(val);
-        // 5. time_increment
+        // time_increment
         if (std::getline(ss, val, ','))
             scan_msg->time_increment = std::stof(val);
-        // 6. scan_time
+        // scan_time
         if (std::getline(ss, val, ','))
             scan_msg->scan_time = std::stof(val);
-        // 7. range_min
+        // range_min
         if (std::getline(ss, val, ','))
             scan_msg->range_min = std::stof(val);
-        // 8. range_max
+        // range_max
         if (std::getline(ss, val, ','))
             scan_msg->range_max = std::stof(val);
 
@@ -105,8 +104,14 @@ private:
                 // 数値変換できない文字はスキップ
             }
         }
-        scan_msg->header.stamp = this->now();
-        scan_msg->header.frame_id = "laser_frame";
+        // rviz2でエラーが出るため、少し過去にする
+        double scan_duration_sec = 0.0;
+        if (scan_msg->ranges.size() > 1 && scan_msg->time_increment > 0.0f) {
+            scan_duration_sec = static_cast<double>(scan_msg->ranges.size() - 1) * static_cast<double>(scan_msg->time_increment);
+        }
+        double margin_sec = 0.02;
+        scan_msg->header.stamp = this->now() - rclcpp::Duration::from_seconds(scan_duration_sec + margin_sec);
+        scan_msg->header.frame_id = "laser";
         publisher_->publish(*scan_msg);
     }
 

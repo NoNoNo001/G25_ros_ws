@@ -12,14 +12,14 @@ public:
         this->get_parameter("scan_topic", scan_topic);
 
         scan_pub_ = this->create_publisher<sensor_msgs::msg::LaserScan>("filtered_scan", rclcpp::SensorDataQoS());
+        flipped_scan_pub_ = this->create_publisher<sensor_msgs::msg::LaserScan>("flipped_scan", rclcpp::SensorDataQoS());
         scan_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
             scan_topic, rclcpp::SensorDataQoS(),
             std::bind(&LaserInterfaceNode::lidar_cb, this, std::placeholders::_1));
 
-        RCLCPP_INFO(this->get_logger(), "Laser interface node started; subscribing to '%s', publishing to 'filtered_scan'",
+        RCLCPP_INFO(this->get_logger(), "Laser interface node started; subscribing to '%s', publishing to 'filtered_scan' and 'flipped_scan'",
                     scan_topic.c_str());
     }
-
 private:
     void lidar_cb(const sensor_msgs::msg::LaserScan &msg) {
         auto scan_msg = std::make_unique<sensor_msgs::msg::LaserScan>(msg);
@@ -46,10 +46,27 @@ private:
                 }
             }
         }
+        publish_flipped_scan(*scan_msg);
         scan_pub_->publish(std::move(scan_msg));
     }
 
+    // 非対称なlaserデータを反転する処理をslamが正しくできないため、反転後のデータも送る（frame名も変える）
+    void publish_flipped_scan(const sensor_msgs::msg::LaserScan &msg) {
+        auto scan_msg = std::make_unique<sensor_msgs::msg::LaserScan>(msg);
+        std::reverse(scan_msg->ranges.begin(), scan_msg->ranges.end());
+        if (!scan_msg->intensities.empty()) {
+            std::reverse(scan_msg->intensities.begin(), scan_msg->intensities.end());
+        }
+        float old_min = scan_msg->angle_min;
+        scan_msg->angle_min = -scan_msg->angle_max;
+        scan_msg->angle_max = -old_min;
+        scan_msg->header.frame_id = "laser_flipped";
+        flipped_scan_pub_->publish(std::move(scan_msg));
+        // scan_msg->time_incrementは考慮してない
+    }
+
     rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr scan_pub_;
+    rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr flipped_scan_pub_;
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
 };
 
