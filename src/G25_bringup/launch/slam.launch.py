@@ -1,3 +1,4 @@
+import os
 from launch import LaunchDescription
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
@@ -27,9 +28,6 @@ def generate_launch_description():
                     get_package_share_directory('nav2') + '/config/my_slam_config.yaml',
                     {'use_sim_time': use_sim}
                 ],
-                remappings=[
-                    ('/scan', '/filtered_scan'),
-                ]
             )
     odom_node = Node(
                 package='can_odom',
@@ -51,6 +49,20 @@ def generate_launch_description():
                     get_package_share_directory('robot_description') + '/launch/rsp.launch.py'
                 )
             )
+    # rviz2の起動
+    rviz_config_dir = os.path.join(
+        get_package_share_directory('nav2_bringup'),
+        'rviz',
+        'nav2_default_view.rviz'
+    )
+    rviz_node = Node(
+        package='rviz2',
+        executable='rviz2',
+        arguments=[
+            '-d', rviz_config_dir
+        ],
+        parameters=[{'use_sim_time': use_sim}]
+    )
     
     joint_state_publisher_node = Node(
         package='joint_state_publisher',
@@ -66,5 +78,6 @@ def generate_launch_description():
         odom_node,
         laser_interface_node,
         robot_state_publisher_node,
-        joint_state_publisher_node
+        joint_state_publisher_node,
+        rviz_node
     ])
