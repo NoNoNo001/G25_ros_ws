@@ -18,9 +18,9 @@ public:
         // パラメータ宣言
         this->declare_parameter<int64_t>("left_can_id", static_cast<int64_t>(0x201));
         this->declare_parameter<int64_t>("right_can_id", static_cast<int64_t>(0x211));
-        this->declare_parameter<double>("wheel_base", 0.5);  // ホイールベース [m]
-        this->declare_parameter<double>("max_motor", 1.0);   // 最高速度 [m/s]
-        this->declare_parameter<double>("cmd_timeout", 1.0); // コマンドのタイムアウト時間 [s]
+        this->declare_parameter<double>("wheel_separation", 0.34); // ホイールベース [m]
+        this->declare_parameter<double>("max_motor", 0.3);         // 最高速度 [m/s]
+        this->declare_parameter<double>("cmd_timeout", 1.0);       // コマンドのタイムアウト時間 [s]
 
         // パラメータ取得
         int64_t l = 0, r = 0;
@@ -28,7 +28,7 @@ public:
         this->get_parameter("right_can_id", r);
         left_can_id_ = static_cast<uint32_t>(l);
         right_can_id_ = static_cast<uint32_t>(r);
-        this->get_parameter("wheel_base", wheel_base_);
+        this->get_parameter("wheel_separation", wheel_separation_);
         this->get_parameter("max_motor", max_motor_);
         this->get_parameter("cmd_timeout", cmd_timeout_);
 
@@ -54,10 +54,10 @@ private:
         double linear = msg.linear.x;
         double angular = msg.angular.z;
 
-        // v_left = v - (omega * wheel_base/2)
-        // v_right = v + (omega * wheel_base/2)
-        double v_left = linear - (angular * wheel_base_ / 2.0);
-        double v_right = linear + (angular * wheel_base_ / 2.0);
+        // v_left = v - (omega * wheel_separation/2)
+        // v_right = v + (omega * wheel_separation/2)
+        double v_left = linear - (angular * wheel_separation_ / 2.0);
+        double v_right = linear + (angular * wheel_separation_ / 2.0);
 
         double left_cmd = std::clamp(v_left, -max_motor_, max_motor_);
         double right_cmd = std::clamp(-v_right, -max_motor_, max_motor_);
@@ -115,7 +115,7 @@ private:
 
     uint32_t left_can_id_;
     uint32_t right_can_id_;
-    double wheel_base_;
+    double wheel_separation_;
     double max_motor_;
     double cmd_timeout_;
 

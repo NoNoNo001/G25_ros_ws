@@ -13,7 +13,7 @@ public:
     CanOdomNode() : Node("can_odom_node"), last_time_(this->get_clock()->now()) {
         // パラメータ宣言
         this->declare_parameter<int64_t>("can_id", static_cast<int64_t>(0x300));
-        this->declare_parameter<double>("wheel_base", 0.5); // ホイールベース [m]
+        this->declare_parameter<double>("wheel_separation", 0.34);
         this->declare_parameter<double>("x", 0.0);
         this->declare_parameter<double>("y", 0.0);
         this->declare_parameter<double>("theta", 0.0);
@@ -22,7 +22,7 @@ public:
         int64_t id = 0;
         this->get_parameter("can_id", id);
         can_id_ = static_cast<uint32_t>(id);
-        this->get_parameter("wheel_base", wheel_base_);
+        this->get_parameter("wheel_separation", wheel_separation_);
         this->get_parameter("x", x_);
         this->get_parameter("y", y_);
         this->get_parameter("theta", theta_);
@@ -63,7 +63,7 @@ private:
 
         // オドメトリの計算（単純な差動二輪モデル）
         double linear_velocity = (left_vel + right_vel) / 2.0;
-        double angular_velocity = (right_vel - left_vel) / wheel_base_;
+        double angular_velocity = (right_vel - left_vel) / wheel_separation_;
 
         // 位置の積分（移動量を計算して現在の座標を更新）
         double delta_x = linear_velocity * cos(theta_) * dt;
@@ -101,7 +101,7 @@ private:
     }
 
     uint32_t can_id_;
-    double wheel_base_;
+    double wheel_separation_;
     double x_;
     double y_;
     double theta_;
