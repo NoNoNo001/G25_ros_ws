@@ -66,9 +66,9 @@ def generate_launch_description():
 
     # rviz2の起動
     rviz_config_dir = os.path.join(
-        get_package_share_directory('nav2_bringup'),
-        'rviz',
-        'nav2_default_view.rviz'
+        get_package_share_directory('G25_bringup'),
+        'config',
+        'rviz_config.rviz'
     )
     rviz_node = Node(
         package='rviz2',
