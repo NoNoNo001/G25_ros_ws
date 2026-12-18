@@ -1,0 +1,4 @@
+<launch>
+    <node pkg="can_interface" exec="can_interface_node"/>
+    <node pkg="can_diff_drive" exec="can_diff_drive_node"/>
+</launch>
