@@ -11,6 +11,7 @@ find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(can_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -27,7 +28,7 @@ endif()
 ament_package()
 
 add_executable(can_diff_drive_node src/can_diff_drive_node.cpp)
-ament_target_dependencies(can_diff_drive_node rclcpp geometry_msgs can_msgs std_msgs)
+ament_target_dependencies(can_diff_drive_node rclcpp geometry_msgs can_msgs std_msgs sensor_msgs)
 
 install(TARGETS
   can_diff_drive_node

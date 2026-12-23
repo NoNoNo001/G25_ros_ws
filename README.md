@@ -19,6 +19,7 @@
 - [src/debug_tools/joy_controller](src/debug_tools/joy_controller) - Joy → Twist
 - [src/debug_tools/jerk_trajectory_controller](src/debug_tools/jerk_trajectory_controller) - 軌道可視化
 - [systemd](systemd) - systemdサービス
+- [src/urg_node2](src/urg_node2/) - LiDARドライバー[北陽電機公式のROS 2ノード urg_node2 でURGを動かす](https://qiita.com/porizou1/items/c827fc8ae03ae6c7a80d)
 
 ## 必要要件
 
@@ -141,6 +142,70 @@ ros2 run joy_controller joy_to_twist
 ```bash
 ros2 run jerk_trajectory_controller visualize_trajectory.py
 ```
+
+### LiDAR
+
+```bash
+sudo chmod 777 /dev/ttyACM0
+ros2 launch urg_node2 urg_node2.launch.py
+//ros2 launch slam_toolbox online_async_launch.py use_sim_time:=false
+ros2 run slam_toolbox async_slam_toolbox_node --ros-args --params-file /home/isami/robocup/G25_ros_ws/src/nav2/config/my_slam_config.yaml
+ros2 run slam_toolbox async_slam_toolbox_node --ros-args --params-file /home/isami/robocup/G25_ros_ws/src/nav2/config/my_slam_config.yaml -r scan:=/filtered_scan
+rviz2
+ros2 launch robot_description  rsp.launch.py
+ros2 launch nav2_bringup navigation_launch.py use_sim_time:=False params_file:=./src/nav2/config/nav2_config.yaml
+```
+
+### nav2 install
+
+```bash
+sudo apt install ros-humble-nav2-graceful-controller
+```
+
+### Simulation (Gazebo)
+
+```bash
+# nav2
+ros2 launch nav2_bringup navigation_launch.py use_sim_time:=true params_file:=./src/nav2/config/nav2_config_nav_dwb.yaml
+# simulation環境（slam）
+ros2 launch G25_bringup simulation.launch.py world_name:=corridor_right_1.5
+# simulation環境（amcl）
+ros2 launch G25_bringup simulation.launch.py world_name:=corridor_right_1.2 use_slam:=false
+# 地図変更
+ros2 service call /map_server/load_map nav2_msgs/srv/LoadMap "{map_url: './src/nav2/maps/corridor_1.2.yaml'}"
+```
+rviz2のFixedFrameをmapにする
+
+### 実機
+
+```bash
+ros2 launch G25_bringup slam.launch.py
+ros2 run can_interface can_interface_node
+ros2 launch urg_node2 urg_node2.launch.py
+ros2 launch nav2_bringup navigation_launch.py use_sim_time:=False params_file:=./src/nav2/config/nav2_config.yaml
+# 地図保存
+ros2 run nav2_map_server map_saver_cli -f ./src/nav2/maps/name
+```
+
+[北陽電機公式のROS 2ノード urg_node2 でURGを動かす](https://qiita.com/porizou1/items/c827fc8ae03ae6c7a80d)
+
+### LiDAR log
+
+```bash
+# ログ再生
+ros2 run lidar_logger csv_to_rviz_node
+# ログ取得
+ros2 run lidar_logger lidar_logger_node
+# 再生
+ros2 bag play directory_name --clock
+ros2 launch G25_bringup slam.launch.py use_sim:=true
+# 録画
+ros2 bag record /scan /odom /tf /tf_static
+
+```
+
+### rviz config
+gitで管理しないほうがいいかも
 
 ## トピック
 

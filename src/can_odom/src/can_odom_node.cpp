@@ -33,7 +33,7 @@ public:
         odom_pub_ = this->create_publisher<nav_msgs::msg::Odometry>("odom", 10);
         tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
-        timer_ = this->create_wall_timer(std::chrono::milliseconds(50), [this]() { publish_tf(); });
+        timer_ = this->create_wall_timer(std::chrono::milliseconds(20), [this]() { publish_tf(); });
         RCLCPP_INFO(this->get_logger(), "can_odom_node started; listening for CAN ID: 0x%X", can_id_);
     }
 
@@ -79,9 +79,12 @@ private:
         nav_msgs::msg::Odometry odom_msg;
         odom_msg.header.stamp = this->get_clock()->now();
         odom_msg.header.frame_id = "odom";
-        odom_msg.child_frame_id = "base_link";
+        odom_msg.child_frame_id = "base_footprint";
         odom_msg.twist.twist.linear.x = linear_velocity;
         odom_msg.twist.twist.angular.z = angular_velocity;
+        odom_msg.pose.covariance[0] = 0.3; // xの位置の共分散
+        odom_msg.pose.covariance[7] = 0.3; // yの位置の共分散
+        odom_msg.pose.covariance[35] = 0.3; // thetaの共分散
 
         odom_pub_->publish(odom_msg);
     }
@@ -91,7 +94,7 @@ private:
         geometry_msgs::msg::TransformStamped tf_msg;
         tf_msg.header.stamp = this->get_clock()->now();
         tf_msg.header.frame_id = "odom";
-        tf_msg.child_frame_id = "base_link";
+        tf_msg.child_frame_id = "base_footprint";
         tf_msg.transform.translation.x = x_;
         tf_msg.transform.translation.y = y_;
         tf_msg.transform.translation.z = 0.0;

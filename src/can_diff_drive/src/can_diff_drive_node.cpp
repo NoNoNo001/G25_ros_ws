@@ -1,6 +1,7 @@
 #include <can_msgs/msg/frame.hpp>
 #include <geometry_msgs/msg/twist.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <sensor_msgs/msg/laser_scan.hpp>
 #include <std_msgs/msg/float32_multi_array.hpp>
 
 #include <algorithm>
@@ -35,6 +36,8 @@ public:
         pub_ = this->create_publisher<can_msgs::msg::Frame>("can_tx", 10);
         sub_ = this->create_subscription<geometry_msgs::msg::Twist>(
             "cmd_vel", 10, [this](const geometry_msgs::msg::Twist &msg) { cmd_vel_cb(msg); });
+        lidar_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
+            "flipped_scan", 10, [this](const sensor_msgs::msg::LaserScan &msg) { lidar_cb(msg); });
 
         // motor_deta_logger 用のコマンド出力
         motor_cmd_pub_ = this->create_publisher<std_msgs::msg::Float32MultiArray>("motor_commands", 10);
@@ -65,10 +68,25 @@ private:
         publish_motor(left_can_id_, static_cast<float>(left_cmd));
         publish_motor(right_can_id_, static_cast<float>(right_cmd));
 
+        if (obstacle_detected) {
+            RCLCPP_WARN(this->get_logger(), "Obstacle detected! Stopping the robot.");
+            publish_motor(left_can_id_, 0.0f);
+            publish_motor(right_can_id_, 0.0f);
+            publish_motor_commands(0.0f, 0.0f);
+            return;
+        }
+
         RCLCPP_INFO(this->get_logger(), "cmd_vel received: linear=%.4f angular=%.4f => left_cmd=%.4f right_cmd=%.4f",
                     linear, angular, left_cmd, right_cmd);
 
         publish_motor_commands(static_cast<float>(left_cmd), static_cast<float>(right_cmd));
+    }
+
+    void lidar_cb(const sensor_msgs::msg::LaserScan &msg) {
+        // TODO: 障害物検出
+        // msg.ranges.size() > 0 ? obstacle_detected = *std::min_element(msg.ranges.begin(), msg.ranges.end()) < 0.5 :
+        // obstacle_detected = false;
+        RCLCPP_DEBUG(this->get_logger(), "Received LaserScan with %zu ranges", msg.ranges.size());
     }
 
     void publish_motor(uint32_t can_id, float value) {
@@ -118,10 +136,12 @@ private:
     double wheel_separation_;
     double max_motor_;
     double cmd_timeout_;
+    bool obstacle_detected = false;
 
     rclcpp::Publisher<can_msgs::msg::Frame>::SharedPtr pub_;
     rclcpp::Publisher<std_msgs::msg::Float32MultiArray>::SharedPtr motor_cmd_pub_;
     rclcpp::Subscription<geometry_msgs::msg::Twist>::SharedPtr sub_;
+    rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr lidar_sub_;
     rclcpp::TimerBase::SharedPtr timeout_timer_;
     rclcpp::Time last_cmd_time_;
 };

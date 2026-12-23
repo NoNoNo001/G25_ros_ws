@@ -39,8 +39,6 @@ public:
             throw std::runtime_error("Failed to open CAN socket");
         }
 
-        sock_ = -1; // 初期化
-
         timer_ = this->create_wall_timer(1ms, [this]() { this->poll_socket(); });
         RCLCPP_INFO(this->get_logger(), "CAN interface node started on %s", iface_.c_str());
     }
@@ -104,7 +102,7 @@ private:
             msg.data[i] = frame.data[i];
 
         pub_->publish(msg);
-        RCLCPP_INFO(this->get_logger(), "Received CAN frame with ID: 0x%X", msg.id);
+        RCLCPP_DEBUG(this->get_logger(), "Received CAN frame with ID: 0x%X", msg.id);
     }
 
     // ROSトピックからCANフレームを送信
@@ -125,7 +123,7 @@ private:
             perror("write");
             RCLCPP_ERROR(this->get_logger(), "Failed to write CAN frame");
         }
-        RCLCPP_INFO(this->get_logger(), "Sent CAN frame with ID: 0x%X", msg.id);
+        RCLCPP_DEBUG(this->get_logger(), "Sent CAN frame with ID: 0x%X", msg.id);
     }
 
     std::string iface_;
